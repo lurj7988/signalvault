@@ -1,0 +1,82 @@
+menu "SignalVault Configuration"
+
+config WIFI_SSID
+    string "WiFi SSID"
+    default "your_wifi_ssid"
+
+config WIFI_PASSWORD
+    string "WiFi Password"
+    default "your_wifi_password"
+
+config RF_TX_GPIO
+    int "RF Transmit GPIO"
+    default 4
+
+config RF_RX_GPIO
+    int "RF Receive GPIO"
+    default 5
+
+config MQTT_BROKER_URL
+    string "MQTT Broker URL"
+    default "mqtt://broker.emqx.io:1883"
+
+config MQTT_USERNAME
+    string "MQTT Username"
+    default ""
+
+config MQTT_PASSWORD
+    string "MQTT Password"
+    default ""
+
+config MQTT_GATE_TOPIC
+    string "MQTT Control Topic"
+    default "gate/control"
+
+config MQTT_STATUS_TOPIC
+    string "MQTT Status Topic"
+    default "gate/status"
+
+config F115_DEBUG_TEST
+    bool "Run F115 transmit test at startup"
+    default n
+    help
+        Run F115 transmitter self-test during boot.
+        Useful for verifying TX hardware wiring.
+
+config SYN480R_DEBUG_ENABLE
+    bool "Enable SYN480R debug monitor"
+    default n
+    help
+        Enable SYN480R receiver debug features.
+
+choice SYN480R_DEBUG_LEVEL
+    prompt "SYN480R Debug Level"
+    depends on SYN480R_DEBUG_ENABLE
+    default SYN480R_DEBUG_BASIC
+    help
+        SYN480R receiver debug verbosity.
+
+    config SYN480R_DEBUG_BASIC
+        bool "Basic - signal statistics"
+    config SYN480R_DEBUG_VERBOSE
+        bool "Verbose - pulse histogram + stats"
+    config SYN480R_DEBUG_RAW
+        bool "Raw - full symbol dump"
+endchoice
+
+config SYN480R_DEBUG_LEVEL_INT
+    int
+    default 0 if !SYN480R_DEBUG_ENABLE
+    default 1 if SYN480R_DEBUG_BASIC
+    default 2 if SYN480R_DEBUG_VERBOSE
+    default 3 if SYN480R_DEBUG_RAW
+
+config SYN480R_DEBUG_NOISE_FLOOR
+    bool "Measure noise floor at startup"
+    depends on SYN480R_DEBUG_ENABLE
+    default n
+    help
+        Run a 2-second noise floor measurement during boot.
+        Ensure no remote is pressed during this time.
+
+endmenu

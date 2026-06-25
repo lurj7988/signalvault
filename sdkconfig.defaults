@@ -1,0 +1,9 @@
+# WiFi
+CONFIG_ESP_WIFI_SSID="your_wifi_ssid"
+CONFIG_ESP_WIFI_PASSWORD="your_wifi_password"
+
+# Main task stack
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# MQTT
+CONFIG_MQTT_PROTOCOL_311=y
