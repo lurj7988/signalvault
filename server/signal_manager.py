@@ -5,12 +5,13 @@ ESP32 学习信号后上报数据，后端用 SQLite 存储，发送时将信号
 
 import sys
 import json
+import ssl
 import sqlite3
 import threading
+from urllib.parse import urlparse
 import paho.mqtt.client as mqtt
 
-MQTT_BROKER = "broker.emqx.io"
-MQTT_PORT = 1883
+MQTT_URL = "mqtts://lurj7988.cn"
 MQTT_CONTROL_TOPIC = "gate/control"
 MQTT_STATUS_TOPIC = "gate/status"
 
@@ -135,10 +136,17 @@ def on_message(client, userdata, msg):
 
 def mqtt_init():
     global mqtt_client
+    parsed_url = urlparse(MQTT_URL)
+    mqtt_broker = parsed_url.hostname or parsed_url.path
+    mqtt_port = parsed_url.port or (8883 if parsed_url.scheme == "mqtts" else 1883)
+
     mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     mqtt_client.on_connect = on_connect
     mqtt_client.on_message = on_message
-    mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
+    if parsed_url.scheme == "mqtts":
+        tls_context = ssl.create_default_context()
+        mqtt_client.tls_set_context(tls_context)
+    mqtt_client.connect(mqtt_broker, mqtt_port, 60)
     mqtt_client.loop_start()
     if not mqtt_connected.wait(timeout=10):
         print("[MQTT] 连接超时")

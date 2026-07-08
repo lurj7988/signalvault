@@ -1,5 +1,6 @@
 #include "mqtt_app.h"
 #include "esp_log.h"
+#include "esp_crt_bundle.h"
 #include "cJSON.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -290,6 +291,9 @@ esp_err_t mqtt_app_init(mqtt_app_t *app, rf_control_t *rf)
         .broker = {
             .address = {
                 .uri = CONFIG_MQTT_BROKER_URL,
+            },
+            .verification = {
+                .crt_bundle_attach = esp_crt_bundle_attach,
             },
         },
         .credentials = {

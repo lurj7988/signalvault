@@ -26,3 +26,7 @@ __pycache__/
 server/gate_signals.db
 
 managed_components/
+
+.cache
+_bmad
+.agents

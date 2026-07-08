@@ -86,7 +86,7 @@ Python 后端 → MQTT → ESP32 → 433MHz RF → 目标设备
 
 - ESP-IDF v5.x
 - Python 3.10+
-- MQTT Broker（默认使用公共 broker.emqx.io）
+- MQTT Broker（默认使用 mqtts://lurj7988.cn）
 
 ### 项目结构
 
@@ -122,7 +122,7 @@ idf.py menuconfig
 # 进入 SignalVault Configuration
 # 设置 WiFi SSID / Password
 # 设置 RF TX GPIO（默认 GPIO4）/ RF RX GPIO（默认 GPIO5）
-# 设置 MQTT Broker URL（默认 mqtt://broker.emqx.io:1883）
+# 设置 MQTT Broker URL（默认 mqtts://lurj7988.cn）
 # 设置 MQTT 主题（默认 gate/control、gate/status）
 ```
 
@@ -148,7 +148,7 @@ idf.py -p /dev/ttyUSB0 flash monitor
 学习信号（15 秒内按遥控器）：
 
 ```bash
-mosquitto_pub -h broker.emqx.io -t "gate/control" -m '{"action":"learn"}'
+mosquitto_pub -h lurj7988.cn -p 8883 --tls-use-os-certs -t "gate/control" -m '{"action":"learn"}'
 ```
 
 ESP32 捕获信号后通过 `gate/status` 上报：
@@ -161,11 +161,11 @@ ESP32 捕获信号后通过 `gate/status` 上报：
 
 ```bash
 # PT2262 编码
-mosquitto_pub -h broker.emqx.io -t "gate/control" \
+mosquitto_pub -h lurj7988.cn -p 8883 --tls-use-os-certs -t "gate/control" \
   -m '{"action":"send","protocol":"PT2262","code":"0x1A2B"}'
 
 # 原始波形（完整 RMT 符号格式：[level0,duration0,level1,duration1]）
-mosquitto_pub -h broker.emqx.io -t "gate/control" \
+mosquitto_pub -h lurj7988.cn -p 8883 --tls-use-os-certs -t "gate/control" \
   -m '{"action":"send","protocol":"RAW","durations":[[1,320,0,960],[1,320,0,320],...]}'
 ```
 
@@ -251,8 +251,8 @@ A: F115 发射模块使用 5V 供电（而非 3.3V）可显著增加距离。确
 **Q: ESP32 断电后信号会丢失吗？**
 A: 信号数据存储在后端服务器的 SQLite 数据库中，ESP32 断电不影响。ESP32 本身不存储信号。
 
-**Q: 公共 MQTT Broker 安全吗？**
-A: 公共 Broker（如 broker.emqx.io）仅适合开发测试。生产环境建议部署私有 MQTT Broker（如 Mosquitto），并配置用户名/密码认证。可在 `menuconfig` 中修改 Broker 地址和认证信息。
+**Q: MQTT Broker 安全吗？**
+A: 当前默认使用 `mqtts://lurj7988.cn` 通过 TLS 连接。生产环境仍建议配置用户名/密码认证，并可在 `menuconfig` 中修改 Broker 地址和认证信息。
 
 **Q: 如何与 Home Assistant 集成？**
 A: 在 Home Assistant 中配置 MQTT 集成，通过 `shell_command` 调用 `python signal_manager.py send <name>` 发射信号，或直接通过 MQTT 发送包含信号数据的 JSON 命令。
