@@ -1,0 +1,53 @@
+{
+  "repository_type": "multi-part",
+  "project_name": "signal-vault",
+  "generated_at": "2026-07-08",
+  "parts": [
+    {
+      "part_id": "firmware",
+      "display_name": "ESP32 固件",
+      "root_path": "main/",
+      "project_type_id": "embedded",
+      "primary_language": "C",
+      "framework": "ESP-IDF 6.0.1",
+      "target": "ESP32",
+      "entry_point": "main/main.c::app_main",
+      "architecture_pattern": "modular layered firmware; event-driven via MQTT; RMT hardware RF encode/decode"
+    },
+    {
+      "part_id": "server",
+      "display_name": "Python 后端",
+      "root_path": "server/",
+      "project_type_id": "backend",
+      "primary_language": "Python",
+      "framework": "paho-mqtt + sqlite3 (stdlib)",
+      "entry_point": "server/signal_manager.py::__main__",
+      "architecture_pattern": "single-script service; MQTT subscriber thread + SQLite persistence + CLI/interactive"
+    }
+  ],
+  "integration_points": [
+    {
+      "from": "server",
+      "to": "firmware",
+      "type": "MQTT pub/sub",
+      "details": "JSON over mqtts://lurj7988.cn:8883, topic gate/control, QoS1; actions: learn/send/status"
+    },
+    {
+      "from": "firmware",
+      "to": "server",
+      "type": "MQTT pub/sub",
+      "details": "JSON over mqtts://lurj7988.cn:8883, topic gate/status, QoS1; learn results / send results / online / error"
+    },
+    {
+      "from": "firmware",
+      "to": "target-device",
+      "type": "433MHz RF (ASK/OOK)",
+      "details": "F115 transmitter, RMT-encoded PT2262 or RAW waveforms"
+    }
+  ],
+  "broker": {
+    "url": "mqtts://lurj7988.cn",
+    "tls": true,
+    "auth": "none (default)"
+  }
+}
