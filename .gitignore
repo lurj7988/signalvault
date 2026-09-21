@@ -30,3 +30,6 @@ managed_components/
 .cache
 _bmad
 .agents
+
+# EasyEDA agent runtime/cache (the portable project snapshot is kept under hardware/easyeda/)
+.easyeda/

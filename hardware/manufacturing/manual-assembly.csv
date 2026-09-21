@@ -1,0 +1,5 @@
+Designator,Part,Pad 1,Pad 2,Pad 3,Pad 4,Assembly
+J2,F115/SYN115 433MHz TX,+3V3,RF_TX,GND,TX_ANT,Hand solder after SMT
+J3,SYN480R 433MHz RX,+3V3,RF_RX,GND,RX_ANT,Hand solder after SMT
+J4,TX antenna wire,TX_ANT,,,,Hand solder 17.3cm wire
+J5,RX antenna wire,RX_ANT,,,,Hand solder 17.3cm wire
