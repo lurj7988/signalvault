@@ -14,7 +14,7 @@ config RF_TX_GPIO
 
 config RF_RX_GPIO
     int "RF Receive GPIO"
-    default 5
+    default 27
 
 config MQTT_BROKER_URL
     string "MQTT Broker URL"

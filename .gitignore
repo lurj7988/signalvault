@@ -33,3 +33,4 @@ _bmad
 
 # EasyEDA agent runtime/cache (the portable project snapshot is kept under hardware/easyeda/)
 .easyeda/
+.pycache_tmp/

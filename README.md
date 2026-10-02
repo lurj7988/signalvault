@@ -32,7 +32,7 @@ Python 后端 → MQTT → ESP32 → 433MHz RF → 目标设备
                         │                  │
   F115 发射模块          │                  │
   ┌──────────┐          │                  │
-  │ VCC  ────┼──────────┼── 5V (VIN)      │
+  │ VCC  ────┼──────────┼── 3.3V          │
   │ GND  ────┼─────┬────┼── GND           │
   │ DATA ────┼─────┼────┼── GPIO4         │
   │ ANT  ────┼──┐  │    │                  │
@@ -43,7 +43,7 @@ Python 后端 → MQTT → ESP32 → 433MHz RF → 目标设备
                 │  │    ┌──────────┐       │
                 │  │    │ VCC  ────┼───────┼── 3.3V
                 │  └────┤ GND  ────┼──┬────┼── GND
-                │       │ DO   ────┼──┼────┼── GPIO5
+                │       │ DO   ────┼──┼────┼── GPIO27
                 │       │ ANT  ────┼──┐    │
                 │       └──────────┘  │    │
                 │              17.3cm  │    │
@@ -64,13 +64,13 @@ Python 后端 → MQTT → ESP32 → 433MHz RF → 目标设备
 
 | 模块 | 引脚 | ESP32 引脚 | 说明 |
 |------|------|-----------|------|
-| F115 | VCC | 5V (VIN) | 发射模块建议 5V 供电以获得更远距离 |
+| F115 | VCC | 3.3V | 模块额定供电为 1.8–3.6V，禁止接 5V |
 | F115 | GND | GND | 共地 |
 | F115 | DATA | GPIO4 | RF 发射数据，可通过 menuconfig 修改 |
 | F115 | ANT | - | 接 17.3cm 直导线作为天线 |
 | SYN480R | VCC | 3.3V | 接收模块 3.3V 供电 |
 | SYN480R | GND | GND | 共地 |
-| SYN480R | DO | GPIO5 | RF 接收数据输出，可通过 menuconfig 修改 |
+| SYN480R | DO | GPIO27 | RF 接收数据输出，可通过 menuconfig 修改 |
 | SYN480R | ANT | - | 接 17.3cm 直导线作为天线 |
 
 ### 注意事项
@@ -121,7 +121,7 @@ source ~/esp/esp-idf/export.sh
 idf.py menuconfig
 # 进入 SignalVault Configuration
 # 设置 WiFi SSID / Password
-# 设置 RF TX GPIO（默认 GPIO4）/ RF RX GPIO（默认 GPIO5）
+# 设置 RF TX GPIO（默认 GPIO4）/ RF RX GPIO（默认 GPIO27）
 # 设置 MQTT Broker URL（默认 mqtts://lurj7988.cn）
 # 设置 MQTT 主题（默认 gate/control、gate/status）
 ```
@@ -246,7 +246,7 @@ python signal_manager.py
 A: 确保遥控器靠近 SYN480R 接收模块（10cm 以内），按下遥控器按钮保持 1-2 秒。也可以多次尝试，系统会自动选择最新捕获的信号。
 
 **Q: 发射距离不够远？**
-A: F115 发射模块使用 5V 供电（而非 3.3V）可显著增加距离。确保天线为 17.3cm 直导线且尽量竖直放置。
+A: F115 发射模块应使用 3.3V 供电（额定范围 1.8–3.6V，禁止接 5V）。确保天线为 17.3cm 直导线且尽量竖直放置。
 
 **Q: ESP32 断电后信号会丢失吗？**
 A: 信号数据存储在后端服务器的 SQLite 数据库中，ESP32 断电不影响。ESP32 本身不存储信号。
